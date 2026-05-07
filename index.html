@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Checkout | PayPal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PayPal SDK with your specific Client ID -->
+    <script src="https://www.paypal.com/sdk/js?client-id=AVcPB2EjNv_sbuZ7fRavfxX7Xmu2JZPPuU5uSGY64f0WAnXe8dMl8HFwWK3FLJUCf61D7SNxtnxFHPb4&currency=USD"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .custom-shadow {
+            box-shadow: 0 10px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+        /* Smooth transitions for notifications */
+        #notification-box {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        #notification-box.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white rounded-3xl overflow-hidden custom-shadow border border-slate-100">
+        <!-- Header Image/Banner Area -->
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 text-center text-white">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full mb-4 backdrop-blur-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold">Secure Checkout</h1>
+            <p class="text-blue-100 text-sm mt-1">Order #8829410</p>
+        </div>
+
+        <div class="p-8">
+            <div class="space-y-6">
+                <!-- Item Summary -->
+                <div class="flex items-center justify-between border-b border-slate-50 pb-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800">Premium Digital Access</h3>
+                            <p class="text-xs text-slate-500">Instant Activation</p>
+                        </div>
+                    </div>
+                    <span class="font-bold text-slate-900">$10.00</span>
+                </div>
+
+                <!-- Total Calculation -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Subtotal</span>
+                        <span class="text-slate-800 font-medium">$10.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Processing Fee</span>
+                        <span class="text-green-500 font-medium">Free</span>
+                    </div>
+                    <div class="pt-4 flex justify-between items-end">
+                        <span class="text-slate-800 font-semibold">Total Amount</span>
+                        <span class="text-3xl font-extrabold text-slate-900 leading-none">$10.00<span class="text-xs font-normal text-slate-400 ml-1">USD</span></span>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <div id="paypal-button-container" class="min-h-[150px]"></div>
+                    <p class="text-[10px] text-center text-slate-400 mt-4 uppercase tracking-widest font-bold">
+                        Encrypted & Secure Payment
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal/Notification for feedback (Replacing Alert) -->
+    <div id="notification-box" class="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-sm px-4 z-50 pointer-events-none">
+        <div id="notification-content" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl flex items-start gap-4 pointer-events-auto">
+            <div id="notif-icon" class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center">
+                <!-- Icon injected by JS -->
+            </div>
+            <div class="flex-1">
+                <h4 id="notif-title" class="font-bold text-slate-900">Notification</h4>
+                <p id="notif-message" class="text-sm text-slate-500 leading-snug"></p>
+            </div>
+            <button onclick="closeNotification()" class="text-slate-300 hover:text-slate-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Custom Notification Function (Replaces Forbidden alert())
+         */
+        function showNotification(type, title, message) {
+            const box = document.getElementById('notification-box');
+            const iconDiv = document.getElementById('notif-icon');
+            const titleEl = document.getElementById('notif-title');
+            const msgEl = document.getElementById('notif-message');
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            if (type === 'success') {
+                iconDiv.className = 'flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-green-100 text-green-600';
+                iconDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>';
+            } else {
+                iconDiv.className = 'flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-red-100 text-red-600';
+                iconDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>';
+            }
+
+            box.classList.add('show');
+            
+            // Auto-hide after 6 seconds
+            setTimeout(closeNotification, 6000);
+        }
+
+        function closeNotification() {
+            document.getElementById('notification-box').classList.remove('show');
+        }
+
+        /**
+         *         */
+        window.onload = function () {
+            const container = document.getElementById('paypal-button-container');
+
+            // Function to render a mock button for sandboxed/preview environments
+            function renderMockButton(errorMessage) {
+                console.warn("PayPal SDK blocked by environment restrictions. Falling back to Mock Button.", errorMessage);
+                container.innerHTML = `
+                    <button onclick="simulateMockPayment()" class="w-full bg-[#ffc439] hover:bg-[#f2b932] text-slate-900 font-bold rounded-full py-3 px-4 flex justify-center items-center transition-colors shadow-sm relative overflow-hidden h-[45px]">
+                        <span class="italic font-extrabold text-[#003087] text-xl mr-1 tracking-tighter">Pay</span><span class="italic font-extrabold text-[#0079C1] text-xl tracking-tighter">Pal</span>
+                    </button>
+                    <div class="text-center mt-3 text-[11px] text-amber-700 bg-amber-50 p-2 rounded-md border border-amber-200">
+                        <strong>Preview Mode:</strong> Real PayPal SDK is blocked by iframe security. A mock button is shown so you can test the UI.
+                    </div>
+                `;
+            }
+
+            // Expose mock payment function globally for the fallback button
+            window.simulateMockPayment = function() {
+                showNotification('success', 'Mock Payment Successful', 'Thank you! This is a simulated transaction because the live SDK is blocked in the preview.');
+            };
+
+            // Check if the PayPal SDK loaded successfully
+            if (typeof paypal !== 'undefined') {
+                try {
+                    const renderPromise = paypal.Buttons({
+                        style: {
+                            layout: 'vertical',
+                            color: 'gold',
+                            shape: 'pill',
+                            label: 'checkout'
+                        },
+
+                        // 1. Create the order
+                        createOrder: function (data, actions) {
+                            return actions.order.create({
+                                purchase_units: [{
+                                    description: "Premium Digital Access",
+                                    amount: {
+                                        currency_code: 'USD',
+                                        value: '10.00'
+                                    }
+                                }]
+                            });
+                        },
+
+                        // 2. Capture the funds
+                        onApprove: function (data, actions) {
+                            return actions.order.capture().then(function (details) {
+                                const userName = details.payer.name.given_name;
+                                showNotification('success', 'Payment Successful', 'Thank you ' + userName + '! Your transaction is complete.');
+                                console.log('Transaction details:', details);
+                            });
+                        },
+
+                        // 3. Handle cancel
+                        onCancel: function (data) {
+                            showNotification('error', 'Payment Cancelled', 'The checkout process was cancelled.');
+                        },
+
+                        // 4. Handle errors
+                        onError: function (err) {
+                            console.error('PayPal Integration Error:', err);
+                            // Only show error notification if it's NOT the window host error, 
+                            // otherwise the mock button handles the UI feedback.
+                            if (!err.message.includes("window host")) {
+                                showNotification('error', 'Payment Error', 'The payment could not be processed. Please try again.');
+                            }
+                        }
+                    }).render('#paypal-button-container');
+
+                    // Catch asynchronous iframe rendering errors (common in previews)
+                    if (renderPromise && typeof renderPromise.catch === 'function') {
+                        renderPromise.catch(function(err) {
+                            renderMockButton(err.message);
+                        });
+                    }
+
+                } catch (err) {
+                    // Catch synchronous initialization errors
+                    renderMockButton(err.message);
+                }
+            } else {
+                renderMockButton("PayPal SDK script failed to load.");
+            }
+        };
+    </script>
+
+</body>
+  </html>
